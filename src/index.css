@@ -9,7 +9,7 @@
 
 @layer base {
   html {
-    background-color: #edf4f1;
+    background-color: #e2ece8;
     color: #142621;
     font-family: var(--font-sans);
     color-scheme: light;
@@ -19,7 +19,7 @@
   }
 
   body {
-    background-color: #edf4f1;
+    background-color: #e2ece8;
     color: #142621;
     overflow-x: hidden;
     min-height: 100vh;
@@ -62,64 +62,65 @@
   font-variant-numeric: tabular-nums;
 }
 
-/* Realistic Soft-Porcelain 3D Droplet Glass Shadows (balanced cool shadow + pure white rim + gentle lift) */
+/* Crisp 3D Droplet Glass Surfaces with dark black / slate-blue corner shadows */
 .droplet-card {
-  background: linear-gradient(148deg, rgba(255, 255, 255, 0.96) 0%, rgba(244, 249, 247, 0.94) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.95);
+  background: linear-gradient(150deg, rgba(255, 255, 255, 0.98) 0%, rgba(242, 248, 246, 0.96) 100%);
+  border: 1px solid rgba(15, 28, 34, 0.14);
   box-shadow:
-    10px 16px 34px -10px rgba(24, 54, 45, 0.11),
-    -8px -8px 22px rgba(255, 255, 255, 0.88),
-    0 2px 6px rgba(24, 54, 45, 0.04),
-    inset 0 2px 2px rgba(255, 255, 255, 1),
-    inset 0 -3px 8px rgba(34, 72, 60, 0.05);
+    10px 18px 34px -10px rgba(8, 16, 22, 0.24),
+    -4px 10px 24px -12px rgba(10, 18, 26, 0.16),
+    0 3px 8px -2px rgba(0, 0, 0, 0.14),
+    inset 0 1.5px 1px rgba(255, 255, 255, 1),
+    inset 0 -3px 10px rgba(10, 22, 28, 0.08);
 }
 
 .droplet-card-hero {
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.97) 0%, rgba(241, 248, 245, 0.94) 55%, rgba(235, 245, 241, 0.95) 100%);
-  border: 1px solid rgba(255, 255, 255, 0.98);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.99) 0%, rgba(241, 247, 245, 0.96) 55%, rgba(233, 242, 239, 0.97) 100%);
+  border: 1px solid rgba(15, 28, 34, 0.17);
   box-shadow:
-    14px 22px 46px -14px rgba(20, 48, 40, 0.13),
-    -10px -10px 28px rgba(255, 255, 255, 0.92),
-    0 4px 12px -2px rgba(24, 54, 45, 0.05),
-    inset 0 2.5px 3px rgba(255, 255, 255, 1),
-    inset 0 -5px 14px rgba(34, 72, 60, 0.06);
+    14px 26px 52px -12px rgba(6, 14, 20, 0.30),
+    -8px 14px 32px -14px rgba(10, 18, 26, 0.20),
+    0 5px 14px -3px rgba(0, 0, 0, 0.16),
+    inset 0 2px 2px rgba(255, 255, 255, 1),
+    inset 0 -5px 16px rgba(10, 22, 28, 0.09);
 }
 
 .droplet-pill {
-  background: linear-gradient(145deg, #ffffff 0%, #eff6f3 100%);
-  border: 1px solid rgba(255, 255, 255, 0.92);
+  background: linear-gradient(148deg, #ffffff 0%, #edf4f1 100%);
+  border: 1px solid rgba(15, 28, 34, 0.16);
   box-shadow:
-    4px 7px 15px -4px rgba(24, 54, 45, 0.12),
-    -4px -4px 11px rgba(255, 255, 255, 0.92),
+    4px 7px 14px -4px rgba(8, 16, 22, 0.24),
+    0 2px 4px -1px rgba(0, 0, 0, 0.12),
     inset 0 1.5px 1px rgba(255, 255, 255, 1),
-    inset 0 -2px 4px rgba(34, 72, 60, 0.05);
-  transition: transform 140ms ease, box-shadow 140ms ease, color 140ms ease;
+    inset 0 -2px 4px rgba(10, 22, 28, 0.07);
+  transition: transform 140ms ease, box-shadow 140ms ease, color 140ms ease, border-color 140ms ease;
 }
 
 .droplet-pill:hover {
+  border-color: rgba(15, 28, 34, 0.24);
   box-shadow:
-    6px 10px 18px -5px rgba(24, 54, 45, 0.16),
-    -5px -5px 12px rgba(255, 255, 255, 0.96),
+    6px 10px 18px -5px rgba(8, 16, 22, 0.30),
+    0 3px 6px -1px rgba(0, 0, 0, 0.15),
     inset 0 1.5px 2px rgba(255, 255, 255, 1),
-    inset 0 -2px 5px rgba(34, 72, 60, 0.06);
+    inset 0 -2px 5px rgba(10, 22, 28, 0.08);
 }
 
 .droplet-pill:active {
   transform: scale(0.95);
   box-shadow:
-    inset 3px 3px 7px rgba(24, 54, 45, 0.12),
-    inset -3px -3px 7px rgba(255, 255, 255, 0.9);
+    inset 2px 3px 6px rgba(8, 16, 22, 0.18),
+    inset -2px -2px 5px rgba(255, 255, 255, 0.9);
 }
 
 .droplet-btn-primary {
-  background: linear-gradient(145deg, #4b8a78 0%, #356e5d 56%, #275648 100%);
+  background: linear-gradient(148deg, #4b8a78 0%, #356e5d 56%, #244f42 100%);
   color: #ffffff;
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  border: 1px solid rgba(10, 24, 22, 0.32);
   box-shadow:
-    7px 12px 24px -6px rgba(38, 86, 72, 0.42),
-    -4px -4px 12px rgba(255, 255, 255, 0.8),
-    inset 0 2px 3px rgba(255, 255, 255, 0.45),
-    inset 0 -3px 6px rgba(16, 44, 36, 0.32);
+    6px 12px 22px -5px rgba(8, 18, 22, 0.46),
+    0 3px 8px -2px rgba(0, 0, 0, 0.28),
+    inset 0 1.5px 2px rgba(255, 255, 255, 0.42),
+    inset 0 -3px 6px rgba(8, 26, 22, 0.38);
   transition: transform 140ms ease, box-shadow 140ms ease, filter 140ms ease;
 }
 
@@ -127,35 +128,37 @@
   transform: translateY(-1px) scale(1.02);
   filter: brightness(1.04);
   box-shadow:
-    9px 15px 28px -6px rgba(38, 86, 72, 0.48),
-    -5px -5px 14px rgba(255, 255, 255, 0.86),
-    inset 0 2px 4px rgba(255, 255, 255, 0.52),
-    inset 0 -3px 6px rgba(16, 44, 36, 0.32);
+    8px 15px 26px -5px rgba(8, 18, 22, 0.54),
+    0 4px 10px -2px rgba(0, 0, 0, 0.32),
+    inset 0 2px 3px rgba(255, 255, 255, 0.5),
+    inset 0 -3px 6px rgba(8, 26, 22, 0.38);
 }
 
 .droplet-btn-primary:active {
   transform: scale(0.95);
   box-shadow:
-    3px 6px 14px -4px rgba(38, 86, 72, 0.38),
-    inset 0 3px 6px rgba(16, 44, 36, 0.3);
+    3px 5px 12px -3px rgba(8, 18, 22, 0.42),
+    inset 0 3px 6px rgba(8, 26, 22, 0.35);
 }
 
 .droplet-active-lyric {
-  background: linear-gradient(150deg, #ffffff 0%, #ebf5f1 100%);
-  border: 1px solid rgba(255, 255, 255, 0.98);
+  background: linear-gradient(152deg, #ffffff 0%, #e9f3ef 100%);
+  border: 1px solid rgba(15, 30, 34, 0.16);
   box-shadow:
-    8px 14px 28px -10px rgba(24, 58, 48, 0.14),
-    -6px -6px 16px rgba(255, 255, 255, 0.92),
+    8px 14px 26px -8px rgba(8, 16, 22, 0.26),
+    -4px 6px 18px -10px rgba(10, 20, 26, 0.16),
+    0 2px 6px -1px rgba(0, 0, 0, 0.12),
     inset 0 2px 2px rgba(255, 255, 255, 1),
-    inset 0 -2.5px 7px rgba(45, 96, 80, 0.065);
+    inset 0 -3px 8px rgba(14, 34, 32, 0.08);
 }
 
 .droplet-inset {
-  background: linear-gradient(145deg, #e2ede8 0%, #eaf3ef 100%);
-  border: 1px solid rgba(255, 255, 255, 0.72);
+  background: linear-gradient(145deg, #dce6e2 0%, #e7f0ec 100%);
+  border: 1px solid rgba(15, 28, 34, 0.13);
   box-shadow:
-    inset 3px 3px 7px rgba(24, 54, 45, 0.09),
-    inset -3px -3px 7px rgba(255, 255, 255, 0.85);
+    inset 0 2px 6px rgba(8, 18, 22, 0.16),
+    inset 0 1px 2px rgba(0, 0, 0, 0.09),
+    0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .active-lyric-glow {

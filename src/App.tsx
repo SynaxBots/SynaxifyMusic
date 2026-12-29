@@ -995,7 +995,7 @@ export default function App() {
               onClick={() => setActiveSection(id)}
               className={`flex-1 py-1.5 rounded-xl text-xs font-semibold capitalize transition-all cursor-pointer ${
                 activeSection === id
-                  ? 'bg-gradient-to-b from-white to-[#f0f7f4] text-[#275648] shadow-[0_3px_10px_-2px_rgba(24,54,45,0.12),inset_0_1px_1px_#fff]'
+                  ? 'bg-gradient-to-b from-white to-[#f0f7f4] text-[#275648] border border-[#0f1c22]/15 shadow-[3px_5px_12px_-3px_rgba(8,16,22,0.24),0_1px_3px_rgba(0,0,0,0.12)]'
                   : 'text-[#546f66] hover:text-[#275648]'
               }`}
             >
