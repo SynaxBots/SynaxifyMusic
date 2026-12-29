@@ -1,52 +1,56 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Download, X } from 'lucide-react';
 import type { AlbumPalette, LyricLine, Track } from '../types/lyrics';
 import { hasRtlScript, sanitizeHttpsUrl } from '../utils/lyricsParser';
 
-type CardThemeId = 'sky' | 'ocean' | 'frost' | 'midnight';
+type CardThemeId = 'sage' | 'pearl' | 'mist' | 'pine';
 
 interface CardTheme {
   id: CardThemeId;
   label: string;
-  bg: (p: AlbumPalette) => string;
+  bg: string;
   text: string;
   muted: string;
   border: string;
+  accent: string;
 }
 
 const CARD_THEMES: CardTheme[] = [
   {
-    id: 'sky',
-    label: 'Sky Pulse',
-    bg: () => 'linear-gradient(145deg, #0c4a6e 0%, #075985 42%, #030b18 100%)',
-    text: '#f0f9ff',
-    muted: 'rgba(186,230,253,0.72)',
-    border: 'rgba(125,211,252,0.28)',
+    id: 'sage',
+    label: 'Sage Glass',
+    bg: 'linear-gradient(150deg, #ffffff 0%, #eaf3ef 58%, #d7e8e1 100%)',
+    text: '#142621',
+    muted: 'rgba(20, 38, 33, 0.56)',
+    border: 'rgba(53, 110, 93, 0.22)',
+    accent: '#2f6656',
   },
   {
-    id: 'ocean',
-    label: 'Album Blue',
-    bg: (p) => `linear-gradient(145deg, ${p.primary} 0%, ${p.secondary} 58%, #020814 100%)`,
-    text: '#f0f9ff',
-    muted: 'rgba(224,242,254,0.68)',
-    border: 'rgba(125,211,252,0.22)',
+    id: 'pearl',
+    label: 'Pure Pearl',
+    bg: 'linear-gradient(160deg, #ffffff 0%, #f4f8f6 100%)',
+    text: '#142621',
+    muted: 'rgba(20, 38, 33, 0.54)',
+    border: 'rgba(24, 54, 45, 0.14)',
+    accent: '#356e5d',
   },
   {
-    id: 'frost',
-    label: 'Ice Paper',
-    bg: () => 'linear-gradient(160deg, #f0f9ff 0%, #dbeafe 100%)',
-    text: '#082f49',
-    muted: 'rgba(8,47,73,0.6)',
-    border: 'rgba(2,132,199,0.22)',
+    id: 'mist',
+    label: 'Eucalyptus',
+    bg: 'linear-gradient(145deg, #e7f1ed 0%, #d4e6df 56%, #bed8ce 100%)',
+    text: '#122923',
+    muted: 'rgba(18, 41, 35, 0.6)',
+    border: 'rgba(47, 102, 86, 0.24)',
+    accent: '#275648',
   },
   {
-    id: 'midnight',
-    label: 'Deep Night',
-    bg: () => 'linear-gradient(160deg, #0a1930 0%, #040d1f 65%, #010409 100%)',
-    text: '#f8fafc',
-    muted: 'rgba(148,163,184,0.74)',
-    border: 'rgba(56,189,248,0.18)',
+    id: 'pine',
+    label: 'Deep Pine',
+    bg: 'linear-gradient(145deg, #254a3f 0%, #19362e 55%, #0f241e 100%)',
+    text: '#eef5f2',
+    muted: 'rgba(214, 232, 225, 0.72)',
+    border: 'rgba(170, 210, 196, 0.24)',
+    accent: '#9ecab9',
   },
 ];
 
@@ -85,12 +89,11 @@ export function LyricCardModal({
   open,
   onClose,
   track,
-  palette,
   availableLines,
   initialSelectedText,
 }: LyricCardModalProps) {
   const [selectedLines, setSelectedLines] = useState<string[]>([]);
-  const [themeId, setThemeId] = useState<CardThemeId>('sky');
+  const [themeId, setThemeId] = useState<CardThemeId>('sage');
   const [downloading, setDownloading] = useState(false);
   const [downloaded, setDownloaded] = useState(false);
 
@@ -108,6 +111,8 @@ export function LyricCardModal({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open, initialSelectedText]);
+
+  if (!open) return null;
 
   const theme = CARD_THEMES.find((t) => t.id === themeId) ?? CARD_THEMES[0];
   const isRtl = hasRtlScript(selectedLines.join(' '));
@@ -135,26 +140,26 @@ export function LyricCardModal({
       if (!ctx) return;
 
       const grad = ctx.createLinearGradient(0, 0, W, H);
-      if (theme.id === 'sky') {
-        grad.addColorStop(0, '#0c4a6e');
-        grad.addColorStop(0.45, '#075985');
-        grad.addColorStop(1, '#030b18');
-      } else if (theme.id === 'ocean') {
-        grad.addColorStop(0, palette.primary);
-        grad.addColorStop(0.6, palette.secondary);
-        grad.addColorStop(1, '#020814');
-      } else if (theme.id === 'frost') {
-        grad.addColorStop(0, '#f0f9ff');
-        grad.addColorStop(1, '#dbeafe');
+      if (theme.id === 'sage') {
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(0.58, '#eaf3ef');
+        grad.addColorStop(1, '#d7e8e1');
+      } else if (theme.id === 'pearl') {
+        grad.addColorStop(0, '#ffffff');
+        grad.addColorStop(1, '#f4f8f6');
+      } else if (theme.id === 'mist') {
+        grad.addColorStop(0, '#e7f1ed');
+        grad.addColorStop(0.56, '#d4e6df');
+        grad.addColorStop(1, '#bed8ce');
       } else {
-        grad.addColorStop(0, '#0a1930');
-        grad.addColorStop(1, '#010409');
+        grad.addColorStop(0, '#254a3f');
+        grad.addColorStop(1, '#0f241e');
       }
       ctx.fillStyle = grad;
       ctx.fillRect(0, 0, W, H);
 
       ctx.strokeStyle = theme.border;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 3;
       ctx.strokeRect(56, 56, W - 112, H - 112);
 
       let textStartX = 112;
@@ -171,7 +176,7 @@ export function LyricCardModal({
           });
           ctx.save();
           ctx.beginPath();
-          ctx.roundRect(112, 118, 128, 128, 22);
+          ctx.roundRect(112, 118, 128, 128, 24);
           ctx.clip();
           ctx.drawImage(img, 112, 118, 128, 128);
           ctx.restore();
@@ -182,21 +187,20 @@ export function LyricCardModal({
       }
 
       ctx.fillStyle = theme.text;
-      ctx.font = '700 42px "Bricolage Grotesque", sans-serif';
+      ctx.font = '800 42px "Plus Jakarta Sans", sans-serif';
       ctx.textAlign = 'left';
       ctx.direction = 'ltr';
       ctx.fillText(track.title.slice(0, 32), textStartX, 174);
 
       ctx.fillStyle = theme.muted;
-      ctx.font = '500 28px "Manrope", sans-serif';
+      ctx.font = '600 28px "Plus Jakarta Sans", sans-serif';
       ctx.fillText(track.artist.slice(0, 38), textStartX, 218);
 
       ctx.fillStyle = theme.text;
       const maxWidth = W - 224;
-      const lineFont = isRtl
+      ctx.font = isRtl
         ? '600 58px "Noto Nastaliq Urdu", serif'
-        : '600 62px "Bricolage Grotesque", sans-serif';
-      ctx.font = lineFont;
+        : '700 60px "Plus Jakarta Sans", sans-serif';
       ctx.textAlign = isRtl ? 'right' : 'left';
       ctx.direction = isRtl ? 'rtl' : 'ltr';
 
@@ -213,16 +217,15 @@ export function LyricCardModal({
         y += lineHeight;
       }
 
-      // Synax Music + @synaxbotz watermark (no external branding)
       ctx.direction = 'ltr';
       ctx.textAlign = 'left';
       ctx.fillStyle = theme.muted;
-      ctx.font = '600 24px "Manrope", sans-serif';
+      ctx.font = '600 24px "Plus Jakarta Sans", sans-serif';
       ctx.fillText('Synax Music', 112, H - 112);
 
       ctx.textAlign = 'right';
-      ctx.fillStyle = theme.id === 'frost' ? '#0284c7' : '#7dd3fc';
-      ctx.font = '700 28px "Bricolage Grotesque", sans-serif';
+      ctx.fillStyle = theme.accent;
+      ctx.font = '800 28px "Plus Jakarta Sans", sans-serif';
       ctx.fillText('@synaxbotz', W - 112, H - 112);
 
       const url = canvas.toDataURL('image/png');
@@ -238,206 +241,190 @@ export function LyricCardModal({
   };
 
   return (
-    <AnimatePresence>
-      {open && (
-        <motion.div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Synax Music lyric card studio"
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#020814]/82 backdrop-blur-md"
-        >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.96, y: 12 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 12 }}
-            transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-4xl max-h-[88vh] overflow-hidden rounded-3xl bg-[#071529]/95 border border-sky-300/20 shadow-[0_32px_90px_rgba(0,0,0,0.7)] flex flex-col"
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Synax Music lyric card studio"
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#142621]/24 backdrop-blur-sm"
+    >
+      <div
+        onClick={(e) => e.stopPropagation()}
+        className="w-full max-w-4xl max-h-[88vh] overflow-hidden rounded-3xl droplet-card-hero flex flex-col"
+      >
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#142621]/[0.07]">
+          <div>
+            <h2 className="font-display text-lg font-bold text-[#142621]">
+              Lyric Card Export
+            </h2>
+            <p className="text-xs text-[#546f66]">
+              Pick up to 4 lines and download a crisp PNG stamped @synaxbotz
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onClose}
+            className="p-2 rounded-xl text-[#546f66] hover:text-[#142621] hover:bg-[#e8f2ee] transition-colors cursor-pointer"
+            aria-label="Close card studio"
           >
-            <div className="flex items-center justify-between px-6 py-4 border-b border-sky-200/[0.1]">
-              <div>
-                <h2 className="font-display text-lg font-semibold text-white">
-                  Lyric Card Export
-                </h2>
-                <p className="text-xs text-sky-200/60">
-                  Pick up to 4 lines and save a shareable PNG stamped @synaxbotz
-                </p>
+            <X className="w-4 h-4" />
+          </button>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 overflow-y-auto no-scrollbar">
+          <div className="lg:col-span-6 flex flex-col items-center gap-4">
+            <div
+              className="w-full max-w-[330px] aspect-[4/5] rounded-3xl p-7 flex flex-col justify-between transition-all duration-200"
+              style={{
+                background: theme.bg,
+                border: `1px solid ${theme.border}`,
+                boxShadow:
+                  '10px 18px 36px -12px rgba(24, 54, 45, 0.2), -6px -6px 16px rgba(255, 255, 255, 0.8), inset 0 2px 3px rgba(255, 255, 255, 0.65)',
+              }}
+            >
+              <div className="flex items-center gap-3.5">
+                {sanitizeHttpsUrl(track.image) && (
+                  <img
+                    src={sanitizeHttpsUrl(track.image)}
+                    alt=""
+                    referrerPolicy="no-referrer"
+                    className="w-12 h-12 rounded-xl object-cover shadow-md shrink-0"
+                  />
+                )}
+                <div className="min-w-0">
+                  <div
+                    className="font-display text-base font-extrabold truncate"
+                    style={{ color: theme.text }}
+                  >
+                    {track.title}
+                  </div>
+                  <div className="text-xs font-medium truncate" style={{ color: theme.muted }}>
+                    {track.artist}
+                  </div>
+                </div>
               </div>
+
+              <div
+                dir={isRtl ? 'rtl' : 'ltr'}
+                className={`my-auto py-4 space-y-2 ${isRtl ? 'text-right' : 'text-left'}`}
+              >
+                {selectedLines.length === 0 ? (
+                  <p className="text-sm opacity-60" style={{ color: theme.text }}>
+                    Select lines on the right to preview your card.
+                  </p>
+                ) : (
+                  selectedLines.map((line, i) => (
+                    <p
+                      key={`${line}-${i}`}
+                      className={
+                        isRtl
+                          ? 'font-urdu text-xl leading-[2]'
+                          : 'font-display text-xl sm:text-[1.35rem] font-bold leading-snug tracking-tight'
+                      }
+                      style={{ color: theme.text }}
+                    >
+                      {line}
+                    </p>
+                  ))
+                )}
+              </div>
+
+              <div
+                className="flex items-center justify-between text-xs pt-3 border-t"
+                style={{ borderColor: theme.border, color: theme.muted }}
+              >
+                <span className="font-semibold">Synax Music</span>
+                <span className="font-display font-extrabold" style={{ color: theme.accent }}>
+                  @synaxbotz
+                </span>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {CARD_THEMES.map((t) => (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setThemeId(t.id)}
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                    themeId === t.id
+                      ? 'droplet-btn-primary'
+                      : 'droplet-pill text-[#305246]'
+                  }`}
+                >
+                  {t.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <div className="lg:col-span-6 flex flex-col gap-4">
+            <div className="flex items-center justify-between text-xs font-medium text-[#546f66]">
+              <span>Select lines ({selectedLines.length}/4)</span>
               <button
                 type="button"
-                onClick={onClose}
-                className="p-2 rounded-xl text-sky-200/65 hover:text-white hover:bg-sky-300/10 transition-colors cursor-pointer"
-                aria-label="Close card studio"
+                onClick={() => setSelectedLines([])}
+                className="hover:text-[#275648] transition-colors cursor-pointer"
               >
-                <X className="w-4 h-4" />
+                Clear selection
               </button>
             </div>
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 p-6 overflow-y-auto no-scrollbar">
-              {/* Live Card Preview */}
-              <div className="lg:col-span-6 flex flex-col items-center gap-4">
-                <div
-                  className="w-full max-w-[330px] aspect-[4/5] rounded-2xl p-7 flex flex-col justify-between shadow-2xl transition-all duration-300"
-                  style={{
-                    background: theme.bg(palette),
-                    border: `1px solid ${theme.border}`,
-                  }}
-                >
-                  <div className="flex items-center gap-3.5">
-                    {sanitizeHttpsUrl(track.image) && (
-                      <img
-                        src={sanitizeHttpsUrl(track.image)}
-                        alt=""
-                        referrerPolicy="no-referrer"
-                        className="w-12 h-12 rounded-xl object-cover shadow-md shrink-0"
-                      />
-                    )}
-                    <div className="min-w-0">
-                      <div
-                        className="font-display text-base font-bold truncate"
-                        style={{ color: theme.text }}
-                      >
-                        {track.title}
-                      </div>
-                      <div className="text-xs truncate" style={{ color: theme.muted }}>
-                        {track.artist}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div
-                    dir={isRtl ? 'rtl' : 'ltr'}
-                    className={`my-auto py-4 space-y-2 ${isRtl ? 'text-right' : 'text-left'}`}
-                  >
-                    {selectedLines.length === 0 ? (
-                      <p className="text-sm opacity-60" style={{ color: theme.text }}>
-                        Select lines on the right to preview your card.
-                      </p>
-                    ) : (
-                      selectedLines.map((line, i) => (
-                        <p
-                          key={`${line}-${i}`}
-                          className={
-                            isRtl
-                              ? 'font-urdu text-xl leading-[2]'
-                              : 'font-display text-xl sm:text-[1.35rem] font-semibold leading-snug tracking-tight'
-                          }
-                          style={{ color: theme.text }}
-                        >
-                          {line}
-                        </p>
-                      ))
-                    )}
-                  </div>
-
-                  <div
-                    className="flex items-center justify-between text-xs pt-3 border-t"
-                    style={{ borderColor: theme.border, color: theme.muted }}
-                  >
-                    <span>Synax Music</span>
-                    <span
-                      className="font-display font-bold"
-                      style={{ color: theme.id === 'frost' ? '#0284c7' : '#7dd3fc' }}
-                    >
-                      @synaxbotz
-                    </span>
-                  </div>
-                </div>
-
-                <div className="flex flex-wrap items-center justify-center gap-1.5">
-                  {CARD_THEMES.map((t) => (
-                    <button
-                      key={t.id}
-                      type="button"
-                      onClick={() => setThemeId(t.id)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-colors cursor-pointer whitespace-nowrap ${
-                        themeId === t.id
-                          ? 'bg-sky-400 text-[#030b18] font-semibold'
-                          : 'bg-sky-300/[0.08] text-sky-100/80 hover:bg-sky-300/[0.15]'
-                      }`}
-                    >
-                      {t.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              {/* Line Selector */}
-              <div className="lg:col-span-6 flex flex-col gap-4">
-                <div className="flex items-center justify-between text-xs text-sky-200/65">
-                  <span>Select lines ({selectedLines.length}/4)</span>
+            <div className="max-h-[300px] overflow-y-auto no-scrollbar space-y-1 pr-1">
+              {vocalLines.map((line) => {
+                const isSelected = selectedLines.includes(line.text);
+                const lineRtl = hasRtlScript(line.text);
+                return (
                   <button
+                    key={line.id}
                     type="button"
-                    onClick={() => setSelectedLines([])}
-                    className="hover:text-white transition-colors cursor-pointer"
+                    onClick={() => toggleLine(line.text)}
+                    dir={lineRtl ? 'rtl' : 'ltr'}
+                    className={`w-full px-3.5 py-2.5 rounded-xl text-sm transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                      lineRtl ? 'text-right font-urdu' : 'text-left'
+                    } ${
+                      isSelected
+                        ? 'bg-[#e1efe9] text-[#15352c] font-semibold border border-[#bcd6cc]'
+                        : 'text-[#436157] hover:bg-white/80 hover:text-[#142621]'
+                    }`}
                   >
-                    Clear selection
+                    <span className="truncate">{line.text}</span>
+                    {isSelected && <Check className="w-4 h-4 shrink-0 text-[#2f6656]" />}
                   </button>
-                </div>
-
-                <div className="max-h-[300px] overflow-y-auto no-scrollbar space-y-1 pr-1">
-                  {vocalLines.map((line) => {
-                    const isSelected = selectedLines.includes(line.text);
-                    const lineRtl = hasRtlScript(line.text);
-                    return (
-                      <button
-                        key={line.id}
-                        type="button"
-                        onClick={() => toggleLine(line.text)}
-                        dir={lineRtl ? 'rtl' : 'ltr'}
-                        className={`w-full px-3.5 py-2.5 rounded-xl text-sm transition-colors cursor-pointer flex items-center justify-between gap-2 ${
-                          lineRtl ? 'text-right font-urdu' : 'text-left'
-                        } ${
-                          isSelected
-                            ? 'bg-sky-400/20 text-white font-medium ring-1 ring-sky-300/30'
-                            : 'text-sky-100/65 hover:bg-sky-300/[0.08] hover:text-white'
-                        }`}
-                      >
-                        <span className="truncate">{line.text}</span>
-                        {isSelected && (
-                          <Check className="w-3.5 h-3.5 shrink-0 text-sky-300" />
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="pt-2 mt-auto flex items-center justify-end gap-3">
-                  <button
-                    type="button"
-                    onClick={onClose}
-                    className="px-4 py-2 rounded-xl text-sm font-medium text-sky-100/70 hover:text-white hover:bg-sky-300/10 transition-colors cursor-pointer"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleDownloadPng}
-                    disabled={selectedLines.length === 0 || downloading}
-                    className="inline-flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-semibold bg-sky-400 text-[#030b18] hover:bg-sky-300 disabled:opacity-40 transition-colors cursor-pointer whitespace-nowrap shadow-[0_6px_22px_rgba(56,189,248,0.3)]"
-                  >
-                    {downloaded ? (
-                      <>
-                        <Check className="w-4 h-4" />
-                        <span>Saved PNG</span>
-                      </>
-                    ) : (
-                      <>
-                        <Download className="w-4 h-4" />
-                        <span>{downloading ? 'Exporting...' : 'Download PNG'}</span>
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
+                );
+              })}
             </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+
+            <div className="pt-2 mt-auto flex items-center justify-end gap-3">
+              <button
+                type="button"
+                onClick={onClose}
+                className="droplet-pill px-4 py-2 rounded-xl text-sm font-semibold text-[#305246] cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={handleDownloadPng}
+                disabled={selectedLines.length === 0 || downloading}
+                className="droplet-btn-primary inline-flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-semibold disabled:opacity-45 cursor-pointer whitespace-nowrap"
+              >
+                {downloaded ? (
+                  <>
+                    <Check className="w-4 h-4" />
+                    <span>Saved PNG</span>
+                  </>
+                ) : (
+                  <>
+                    <Download className="w-4 h-4" />
+                    <span>{downloading ? 'Exporting...' : 'Download PNG'}</span>
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
   );
 }

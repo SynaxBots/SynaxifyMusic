@@ -1,4 +1,3 @@
-import { motion } from 'framer-motion';
 import { Disc3, Search } from 'lucide-react';
 import type { NavSection } from '../types/lyrics';
 
@@ -20,26 +19,24 @@ export function TopBar({
   onOpenSearch,
 }: TopBarProps) {
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-sky-200/[0.08] bg-[#030b18]/72 backdrop-blur-xl">
-      <div className="mx-auto max-w-[1180px] px-4 sm:px-7 h-16 flex items-center justify-between gap-4">
-        {/* Zone 1: Synax Music wordmark */}
+    <header className="sticky top-0 z-40 w-full px-4 sm:px-6 pt-3.5 pb-1">
+      <div className="mx-auto max-w-[960px] droplet-card rounded-2xl px-4 sm:px-5 h-14 flex items-center justify-between gap-4">
         <button
           type="button"
           onClick={() => onSelectSection('player')}
-          className="inline-flex items-center gap-2.5 text-left hover:opacity-90 transition-opacity whitespace-nowrap shrink-0 cursor-pointer"
+          className="inline-flex items-center gap-2.5 whitespace-nowrap shrink-0 cursor-pointer"
         >
-          <span className="w-8 h-8 rounded-xl bg-gradient-to-br from-sky-400 to-blue-600 flex items-center justify-center shadow-[0_6px_20px_rgba(56,189,248,0.35)]">
-            <Disc3 className="w-4.5 h-4.5 text-[#030b18]" strokeWidth={2.3} />
+          <span className="w-8 h-8 rounded-xl droplet-btn-primary flex items-center justify-center shrink-0">
+            <Disc3 className="w-4 h-4 text-white" strokeWidth={2.3} />
           </span>
-          <span className="font-display text-lg sm:text-xl font-bold tracking-tight text-white">
-            Synax <span className="text-sky-400">Music</span>
+          <span className="font-display text-[17px] sm:text-lg font-extrabold tracking-tight text-[#142621]">
+            Synax <span className="text-[#356e5d]">Music</span>
           </span>
         </button>
 
-        {/* Zone 2: Clean 3-link navigation */}
         <nav
           aria-label="Primary navigation"
-          className="hidden sm:flex items-center gap-6"
+          className="hidden sm:flex items-center gap-1 p-1 rounded-xl droplet-inset"
         >
           {NAV_ITEMS.map((item) => {
             const isActive = activeSection === item.id;
@@ -48,31 +45,25 @@ export function TopBar({
                 key={item.id}
                 type="button"
                 onClick={() => onSelectSection(item.id)}
-                className={`relative py-2 text-sm font-medium transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                  isActive ? 'text-sky-300' : 'text-sky-100/55 hover:text-white'
+                className={`px-4 py-1.5 rounded-lg text-[13px] font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
+                  isActive
+                    ? 'bg-white text-[#275648] shadow-[3px_4px_10px_-3px_rgba(24,54,45,0.14),-2px_-2px_6px_rgba(255,255,255,0.95)]'
+                    : 'text-[#557067] hover:text-[#142621]'
                 }`}
               >
                 {item.label}
-                {isActive && (
-                  <motion.span
-                    layoutId="synax-nav-underline"
-                    transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                    className="absolute left-0 right-0 bottom-0 h-[2px] rounded-full bg-gradient-to-r from-sky-400 to-cyan-300"
-                  />
-                )}
               </button>
             );
           })}
         </nav>
 
-        {/* Zone 3: Sky-blue Search trigger */}
         <button
           type="button"
           onClick={onOpenSearch}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-sky-400 text-[#030b18] text-sm font-semibold shadow-[0_6px_22px_rgba(56,189,248,0.3)] hover:bg-sky-300 active:scale-[0.97] transition-all whitespace-nowrap shrink-0 cursor-pointer"
+          className="droplet-btn-primary inline-flex items-center gap-2 px-4 py-2 rounded-xl text-[13px] font-semibold whitespace-nowrap shrink-0 cursor-pointer"
           aria-label="Search songs and lyrics"
         >
-          <Search className="w-4 h-4 shrink-0" strokeWidth={2.4} />
+          <Search className="w-3.5 h-3.5 shrink-0" strokeWidth={2.4} />
           <span>Search</span>
         </button>
       </div>
