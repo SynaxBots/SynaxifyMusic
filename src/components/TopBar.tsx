@@ -47,7 +47,7 @@ export function TopBar({
                 onClick={() => onSelectSection(item.id)}
                 className={`px-4 py-1.5 rounded-lg text-[13px] font-semibold transition-all whitespace-nowrap shrink-0 cursor-pointer ${
                   isActive
-                    ? 'bg-white text-[#275648] border border-[#0f1c22]/15 shadow-[3px_5px_12px_-3px_rgba(8,16,22,0.24),0_1px_3px_rgba(0,0,0,0.12)]'
+                    ? 'bg-white text-[#275648] shadow-[0_5px_12px_-3px_rgba(10,18,24,0.20),0_1px_3px_rgba(10,18,24,0.08)]'
                     : 'text-[#557067] hover:text-[#142621]'
                 }`}
               >

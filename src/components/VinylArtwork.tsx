@@ -33,7 +33,7 @@ export function VinylArtwork({
       }`}
       style={{
         boxShadow:
-          '5px 9px 18px -4px rgba(8, 16, 22, 0.36), 0 2px 6px rgba(0, 0, 0, 0.18), 0 0 0 1px rgba(15, 28, 34, 0.18)',
+          '0 10px 22px -6px rgba(10, 18, 24, 0.28), 0 3px 8px -2px rgba(10, 18, 24, 0.14)',
       }}
     >
       {showFallback ? (
