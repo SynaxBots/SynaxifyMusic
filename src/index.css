@@ -1,0 +1,221 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-urdu: "Noto Nastaliq Urdu", "Bricolage Grotesque", serif;
+}
+
+@layer base {
+  html {
+    background-color: #030b18;
+    color: #eef6ff;
+    font-family: var(--font-sans);
+    color-scheme: dark;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  body {
+    background-color: #030b18;
+    overflow-x: hidden;
+    min-height: 100vh;
+    letter-spacing: 0.006em;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html::-webkit-scrollbar,
+  body::-webkit-scrollbar,
+  *::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+
+  * {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgba(56, 189, 248, 0.85);
+    outline-offset: 2px;
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-urdu {
+  font-family: var(--font-urdu);
+  line-height: 2.1;
+  letter-spacing: 0;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.stage-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+  background-size: 200px 200px;
+}
+
+.lyrics-mask {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.45) 10%,
+    black 24%,
+    black 76%,
+    rgba(0, 0, 0, 0.42) 90%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(0, 0, 0, 0.45) 10%,
+    black 24%,
+    black 76%,
+    rgba(0, 0, 0, 0.42) 90%,
+    transparent 100%
+  );
+}
+
+.no-scrollbar::-webkit-scrollbar,
+.thin-scrollbar::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+.no-scrollbar,
+.thin-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.active-lyric-glow {
+  text-shadow: 0 0 28px rgba(56, 189, 248, 0.42), 0 0 60px rgba(14, 165, 233, 0.18);
+}
+
+@keyframes sky-orb-a {
+  0%, 100% {
+    transform: translate3d(0%, 0%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(7%, -5%, 0) scale(1.1);
+  }
+}
+
+@keyframes sky-orb-b {
+  0%, 100% {
+    transform: translate3d(0%, 0%, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-6%, 6%, 0) scale(1.12);
+  }
+}
+
+@keyframes card-border-shimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+.aurora-a {
+  animation: sky-orb-a 16s ease-in-out infinite;
+}
+
+.aurora-b {
+  animation: sky-orb-b 20s ease-in-out infinite;
+}
+
+.card-shimmer-ring {
+  background-size: 220% 220%;
+  animation: card-border-shimmer 12s ease infinite;
+}
+
+@keyframes shimmer-scan {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(200%);
+  }
+}
+
+.skeleton-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(125, 211, 252, 0.08),
+    transparent
+  );
+  animation: shimmer-scan 1.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora-a,
+  .aurora-b,
+  .card-shimmer-ring,
+  .skeleton-shimmer::after {
+    animation: none !important;
+  }
+}
+
+/* Completely hidden native slider chrome — full drag/swipe/touch seek without any visible white bar or thumb */
+input[type="range"].stage-scrubber {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  margin: 0;
+  border: none;
+  outline: none;
+  touch-action: none;
+}
+
+input[type="range"].stage-scrubber::-webkit-slider-runnable-track {
+  background: transparent;
+  border: none;
+  height: 100%;
+}
+
+input[type="range"].stage-scrubber::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 0;
+  height: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  opacity: 0;
+}
+
+input[type="range"].stage-scrubber::-moz-range-track {
+  background: transparent;
+  border: none;
+  height: 100%;
+}
+
+input[type="range"].stage-scrubber::-moz-range-thumb {
+  width: 0;
+  height: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  opacity: 0;
+}

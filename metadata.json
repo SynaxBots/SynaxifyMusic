@@ -1,0 +1,6 @@
+{
+  "name": "Cadence",
+  "description": "An animated synced song lyrics stage featuring real-time karaoke sweep, dynamic album-art atmosphere, multi-script rendering, lyric card studio, and live song search.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
