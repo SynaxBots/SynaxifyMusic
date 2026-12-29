@@ -37,6 +37,7 @@ import {
   formatTimeMs,
   getActiveLineIndex,
 } from './utils/lyricsParser';
+import { compareTitles, pickStrictMatchingSong } from './utils/trackMatcher';
 import { AmbientBackdrop } from './components/AmbientBackdrop';
 import { TopBar } from './components/TopBar';
 import { VinylArtwork } from './components/VinylArtwork';
@@ -239,7 +240,7 @@ export default function App() {
     }
   }, [volume, isMuted]);
 
-  // Match lyric track with best audio stream using title, version parity, artist, and duration
+  // Strictly match lyric track with real audio stream (returns null instead of wrong song!)
   const pickMatchingSong = useCallback(
     (
       trackTitle: string,
@@ -247,75 +248,7 @@ export default function App() {
       songs: SongResult[],
       targetDuration = 0
     ): SongResult | null => {
-      if (songs.length === 0) return null;
-      const tLow = trackTitle.toLowerCase().trim();
-      const artistTokens = trackArtist
-        .toLowerCase()
-        .replace(/[^a-z0-9\s]/g, ' ')
-        .split(/\s+/)
-        .filter((w) => w.length >= 2);
-      const versionWords = [
-        'lofi',
-        'remix',
-        'dance',
-        'acoustic',
-        'slowed',
-        'reverb',
-        'unplugged',
-        'live',
-        'instrumental',
-        'karaoke',
-        'kannada',
-        'tamil',
-        'telugu',
-        'malayalam',
-        'flip',
-      ];
-      const targetTags = versionWords.filter((w) => new RegExp(`\\b${w}\\b`, 'i').test(tLow));
-
-      let best: SongResult | null = null;
-      let bestScore = -999;
-      for (const s of songs) {
-        let score = 0;
-        const sTitle = s.title.toLowerCase();
-        const sArtist = s.artist.toLowerCase();
-        const sTags = versionWords.filter((w) =>
-          new RegExp(`\\b${w}\\b`, 'i').test(`${sTitle} ${s.album}`)
-        );
-
-        if (sTitle === tLow) score += 65;
-        else if (sTitle.startsWith(tLow)) score += 38;
-        else if (sTitle.includes(tLow) || tLow.includes(sTitle)) score += 22;
-
-        for (const tag of sTags) {
-          score += targetTags.includes(tag) ? 28 : -60;
-        }
-        for (const tag of targetTags) {
-          if (!sTags.includes(tag)) score -= 45;
-        }
-
-        const hits = artistTokens.filter((tok) => sArtist.includes(tok)).length;
-        if (artistTokens.length > 0) {
-          score += hits > 0 ? 30 + Math.min(30, hits * 12) : -50;
-        }
-
-        if (targetDuration > 0 && s.duration > 0 && !s.isPreview) {
-          const diff = Math.abs(s.duration - targetDuration);
-          if (diff <= 2) score += 85;
-          else if (diff <= 5) score += 55;
-          else if (diff <= 10) score += 20;
-          else if (diff > 15) score -= 50;
-        }
-
-        if (!s.isPreview) score += 22;
-        if (s.audioQuality === '320kbps') score += 8;
-
-        if (score > bestScore) {
-          bestScore = score;
-          best = s;
-        }
-      }
-      return best;
+      return pickStrictMatchingSong(trackTitle, trackArtist, songs, targetDuration);
     },
     []
   );
@@ -329,7 +262,9 @@ export default function App() {
 
     Promise.allSettled([
       fetch('/api/lyrics?query=Kesariya').then((r) => r.json() as Promise<LyricsApiResponse>),
-      fetch('/api/song?query=Kesariya').then((r) => r.json() as Promise<SongApiResponse>),
+      fetch('/api/song?query=Kesariya&artist=Pritam').then(
+        (r) => r.json() as Promise<SongApiResponse>
+      ),
     ])
       .then(([lRes, sRes]) => {
         if (cancelled) return;
@@ -353,7 +288,16 @@ export default function App() {
         });
 
         const exactHero =
-          merged.find((t) => t.audioUrl && !t.isPreview && t.lyrics.syncedLyrics) || merged[0];
+          merged.find(
+            (t) =>
+              t.audioUrl &&
+              !t.isPreview &&
+              t.lyrics.syncedLyrics &&
+              compareTitles(t.title, 'Kesariya').compatible
+          ) ||
+          merged.find((t) => t.audioUrl && !t.isPreview && t.lyrics.syncedLyrics) ||
+          null;
+
         if (exactHero) {
           setCurrentTrack(exactHero);
           setVersionTracks(merged);
@@ -645,7 +589,8 @@ export default function App() {
       if (audioRef.current) {
         audioRef.current.pause();
         audioRef.current.removeAttribute('data-stream-src');
-        audioRef.current.currentTime = 0;
+        audioRef.current.removeAttribute('src');
+        audioRef.current.load();
       }
     },
     [ensureAudioAnalyser]

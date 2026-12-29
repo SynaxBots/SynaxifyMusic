@@ -1,4 +1,13 @@
 import type { LyricsApiResponse, SongApiResponse, SongResult, Track } from '../src/types/lyrics.js';
+import {
+  artistMatches,
+  compareTitles,
+  meaningfulArtistTokens,
+  pickStrictMatchingSong,
+  scoreLyricsRelevance,
+  scoreStrictSongMatch,
+  versionTagsCompatible,
+} from '../src/utils/trackMatcher.js';
 
 const SYNAX_LYRICS_BASE_URL = 'https://all-downloader-by.synaxbots.workers.dev/lyrics';
 const SYNAX_SONG_BASE_URL = 'https://all-downloader-by.synaxbots.workers.dev/song';
@@ -97,52 +106,8 @@ async function fetchWithTimeout(
   }
 }
 
-const VERSION_TAGS = [
-  'lofi',
-  'remix',
-  'dance',
-  'acoustic',
-  'slowed',
-  'reverb',
-  'unplugged',
-  'live',
-  'instrumental',
-  'karaoke',
-  'kannada',
-  'tamil',
-  'telugu',
-  'malayalam',
-  'punjabi',
-  'mashup',
-  'cover',
-  'flip',
-];
-
-function extractVersionTags(text: string): Set<string> {
-  const lower = text.toLowerCase();
-  const found = new Set<string>();
-  for (const tag of VERSION_TAGS) {
-    if (new RegExp(`\\b${tag}\\b`, 'i').test(lower)) {
-      found.add(tag);
-    }
-  }
-  return found;
-}
-
-function tokenize(text: string): string[] {
-  return text
-    .toLowerCase()
-    .replace(/[^a-z0-9\s]/g, ' ')
-    .split(/\s+/)
-    .filter((w) => w.length >= 2);
-}
-
-function artistMatches(candidateArtist: string, targetArtist: string): boolean {
-  if (!targetArtist.trim()) return true;
-  const candTokens = new Set(tokenize(candidateArtist));
-  const targetTokens = tokenize(targetArtist);
-  if (targetTokens.length === 0) return true;
-  return targetTokens.some((t) => candTokens.has(t));
+function getPrimaryArtist(artist: string): string {
+  return artist.split(/[,&|/]|feat\.?|ft\.?/i)[0]?.trim() || '';
 }
 
 function pickBestMediaLink(
@@ -235,73 +200,64 @@ function scoreSongCandidate(
   targetArtist: string,
   targetDuration = 0
 ): number {
+  const strict = scoreStrictSongMatch(song, targetTitle, targetArtist, targetDuration);
+  if (strict !== null) return 1000 + strict;
+
+  // Fallback ranking score for search results display when no exact lyric duration is given
   let score = 0;
-  const st = song.title.toLowerCase();
-  const tt = targetTitle.toLowerCase().trim();
-  if (tt) {
-    if (st === tt) score += 65;
-    else if (st.startsWith(tt)) score += 38;
-    else if (st.includes(tt) || tt.includes(st)) score += 22;
+  const titleSim = compareTitles(song.title, targetTitle);
+  score += titleSim.score;
+  if (!versionTagsCompatible(`${song.title} ${song.album}`, targetTitle)) {
+    score -= 120;
   }
-
-  const candTags = extractVersionTags(`${song.title} ${song.album}`);
-  const targetTags = extractVersionTags(tt);
-  for (const tag of candTags) {
-    score += targetTags.has(tag) ? 30 : -60;
+  if (meaningfulArtistTokens(targetArtist).length > 0) {
+    score += artistMatches(song.artist, targetArtist) ? 55 : -110;
   }
-  for (const tag of targetTags) {
-    if (!candTags.has(tag)) score -= 45;
-  }
-
-  if (targetArtist.trim()) {
-    if (artistMatches(song.artist, targetArtist)) {
-      const candTok = new Set(tokenize(song.artist));
-      const targTok = tokenize(targetArtist);
-      const overlap = targTok.filter((t) => candTok.has(t)).length;
-      score += 35 + Math.min(30, overlap * 10);
-    } else {
-      score -= 55;
-    }
-  }
-
   if (targetDuration > 0 && song.duration > 0 && !song.isPreview) {
     const diff = Math.abs(song.duration - targetDuration);
-    if (diff <= 2) score += 85;
-    else if (diff <= 5) score += 55;
-    else if (diff <= 10) score += 22;
-    else if (diff > 15) score -= 50;
+    if (diff <= 3) score += 75;
+    else if (diff <= 8) score += 35;
+    else if (diff > 12) score -= 140;
   }
-
-  if (!song.isPreview) score += 25;
+  if (!song.isPreview) score += 20;
   if (song.audioQuality === '320kbps') score += 8;
   return score;
 }
 
-function scoreLyricsQuality(track: Track, targetDuration = 0): number {
-  let score = 0;
+function scoreLyricsQuality(track: Track, query = '', targetDuration = 0): number {
+  let score = query ? scoreLyricsRelevance(track.title, track.artist, query) : 0;
   const synced = track.lyrics.syncedLyrics || '';
   if (synced) {
-    score += 100;
+    score += 75;
     const rawLines = synced
       .split(/\r?\n/)
       .map((l) => l.replace(/\[[^\]]+\]/g, '').trim())
       .filter(Boolean);
-    if (rawLines.length > 0) {
+    if (rawLines.length >= 6) {
       const avgWords =
         rawLines.reduce((acc, l) => acc + l.split(/\s+/).length, 0) / rawLines.length;
-      if (avgWords >= 3.5) score += 45;
-      else if (avgWords >= 2.5) score += 25;
-      else if (avgWords < 1.8) score -= 35;
+      if (avgWords >= 3.2) score += 30;
+      else if (avgWords >= 2.2) score += 16;
+      else if (avgWords < 1.6) score -= 28;
+    } else if (rawLines.length < 3) {
+      score -= 40;
     }
   } else if (track.lyrics.plainLyrics) {
-    score += 10;
+    score += 8;
   }
 
   if (targetDuration > 0 && track.duration > 0) {
     const diff = Math.abs(track.duration - targetDuration);
-    if (diff <= 2) score += 75;
-    else if (diff <= 5) score += 45;
-    else if (diff > 15) score -= 40;
+    if (diff <= 2) score += 85;
+    else if (diff <= 5) score += 55;
+    else if (diff <= 10) score += 20;
+    else if (diff > 12) score -= 90;
+  }
+
+  // Strongly prefer tracks verified against real catalog artwork + artist metadata
+  // so obscure unrelated same-title uploads never hijack the top slot
+  if (track.image) {
+    score += 65;
   }
   return score;
 }
@@ -359,25 +315,11 @@ function matchArtwork(
   artist: string,
   artworks: ItunesResult[]
 ): { image: string; thumbnail: string; uri: string } {
-  const lowerTitle = title.toLowerCase();
-  const lowerArtist = artist.toLowerCase();
-
-  let best = artworks.find((a) => {
-    const t = (a.trackName || '').toLowerCase();
-    const ar = (a.artistName || '').toLowerCase();
-    return (
-      (t.includes(lowerTitle) || lowerTitle.includes(t)) &&
-      (ar.includes(lowerArtist.split(/[,&]/)[0].trim()) || lowerArtist.includes(ar))
-    );
+  const best = artworks.find((a) => {
+    const t = a.trackName || '';
+    const ar = a.artistName || '';
+    return compareTitles(t, title).compatible && artistMatches(ar, artist);
   });
-
-  if (!best) {
-    best = artworks.find((a) => {
-      const t = (a.trackName || '').toLowerCase();
-      return t && (t.includes(lowerTitle) || lowerTitle.includes(t));
-    });
-  }
-  if (!best && artworks.length > 0) best = artworks[0];
 
   const baseArt = sanitizeHttpsUrl(best?.artworkUrl100);
   return {
@@ -479,7 +421,7 @@ async function fetchSaavnFallbackSongs(query: string): Promise<SongResult[]> {
   }
 }
 
-async function fetchLrclibLyrics(query: string): Promise<Track[]> {
+async function fetchLrclibLyrics(query: string, targetDuration = 0): Promise<Track[]> {
   const [lrclibRes, artworks] = await Promise.all([
     fetchWithTimeout(`https://lrclib.net/api/search?q=${encodeURIComponent(query)}`, 9000),
     fetchItunesSongs(query),
@@ -499,13 +441,13 @@ async function fetchLrclibLyrics(query: string): Promise<Track[]> {
     const title = String(row.trackName || row.name || 'Untitled').trim();
     const artist = String(row.artistName || 'Unknown Artist').trim();
     const album = String(row.albumName || title).trim();
-    const dedupeKey = `${title.toLowerCase()}::${artist.toLowerCase()}::${Boolean(
-      syncedLyrics
-    )}::${plainLyrics.slice(0, 32)}`;
+    const duration = Number(row.duration) || 0;
+    const dedupeKey = `${title.toLowerCase()}::${artist.toLowerCase()}::${Math.round(
+      duration / 2
+    )}::${Boolean(syncedLyrics)}`;
     if (seen.has(dedupeKey)) continue;
     seen.add(dedupeKey);
 
-    const duration = Number(row.duration) || 0;
     const art = matchArtwork(title, artist, artworks);
 
     tracks.push({
@@ -530,11 +472,14 @@ async function fetchLrclibLyrics(query: string): Promise<Track[]> {
         syncedLyrics,
       },
     });
-    if (tracks.length >= 12) break;
   }
 
-  tracks.sort((a, b) => scoreLyricsQuality(b) - scoreLyricsQuality(a));
-  return tracks;
+  tracks.sort(
+    (a, b) =>
+      scoreLyricsQuality(b, query, targetDuration) -
+      scoreLyricsQuality(a, query, targetDuration)
+  );
+  return tracks.slice(0, 12);
 }
 
 export async function searchLyrics(query: string, targetDuration = 0): Promise<LyricsApiResponse> {
@@ -552,23 +497,37 @@ export async function searchLyrics(query: string, targetDuration = 0): Promise<L
     const synaxTracks = await fetchSynaxLyrics(cleanQuery, synaxApiKey);
     if (synaxTracks && synaxTracks.length > 0) {
       synaxTracks.sort(
-        (a, b) => scoreLyricsQuality(b, targetDuration) - scoreLyricsQuality(a, targetDuration)
+        (a, b) =>
+          scoreLyricsQuality(b, cleanQuery, targetDuration) -
+          scoreLyricsQuality(a, cleanQuery, targetDuration)
       );
-      const payload: LyricsApiResponse = { ok: true, source: 'synax', query: cleanQuery, tracks: synaxTracks };
+      const payload: LyricsApiResponse = {
+        ok: true,
+        source: 'synax',
+        query: cleanQuery,
+        tracks: synaxTracks.slice(0, 12),
+      };
       setBoundedCache(lyricsCache, cacheKey, payload);
       return payload;
     }
   }
 
-  const fallbackTracks = await fetchLrclibLyrics(cleanQuery);
-  if (targetDuration > 0) {
-    fallbackTracks.sort(
-      (a, b) => scoreLyricsQuality(b, targetDuration) - scoreLyricsQuality(a, targetDuration)
-    );
-  }
+  const fallbackTracks = await fetchLrclibLyrics(cleanQuery, targetDuration);
   const payload: LyricsApiResponse = { ok: true, source: 'lrclib', query: cleanQuery, tracks: fallbackTracks };
   if (fallbackTracks.length > 0) setBoundedCache(lyricsCache, cacheKey, payload);
   return payload;
+}
+
+function dedupeSongs(list: SongResult[]): SongResult[] {
+  const seen = new Set<string>();
+  const out: SongResult[] = [];
+  for (const s of list) {
+    const key = `${s.audioUrl}`;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push(s);
+  }
+  return out;
 }
 
 export async function searchSongs(
@@ -589,59 +548,97 @@ export async function searchSongs(
   if (cached && cached.expiresAt > Date.now()) return cached.payload;
 
   const synaxApiKey = process.env.SYNAX_API_KEY?.trim() || '';
-  const combinedQuery = cleanArtist ? `${cleanQuery} ${cleanArtist.split(/[,&]/)[0].trim()}` : cleanQuery;
+  const primaryArtist = getPrimaryArtist(cleanArtist);
+  const combinedQuery = primaryArtist ? `${cleanQuery} ${primaryArtist}` : cleanQuery;
 
   let songs: SongResult[] = [];
   let source: SongApiResponse['source'] = 'jiosaavn';
 
+  // Prefer searching with title + primary artist when we know the artist to avoid wrong same-title songs
   if (synaxApiKey) {
-    const synaxSongs = await fetchSynaxSongs(cleanQuery, synaxApiKey);
-    if (synaxSongs && synaxSongs.length > 0) {
-      songs = synaxSongs;
+    const synaxPrimary = await fetchSynaxSongs(combinedQuery, synaxApiKey);
+    if (synaxPrimary && synaxPrimary.length > 0) {
+      songs = synaxPrimary;
       source = 'synax';
     }
-  }
-
-  if (songs.length === 0) {
-    const saavnSongs = await fetchSaavnFallbackSongs(cleanQuery);
-    if (saavnSongs.length > 0) {
-      songs = saavnSongs;
-      source = 'jiosaavn';
+    if (
+      combinedQuery !== cleanQuery &&
+      !pickStrictMatchingSong(cleanQuery, cleanArtist, songs, targetDuration)
+    ) {
+      const synaxTitleOnly = await fetchSynaxSongs(cleanQuery, synaxApiKey);
+      if (synaxTitleOnly && synaxTitleOnly.length > 0) {
+        songs = dedupeSongs([...songs, ...synaxTitleOnly]);
+        source = 'synax';
+      }
     }
   }
 
-  if (songs.length > 0) {
-    songs.sort(
-      (a, b) =>
-        scoreSongCandidate(b, cleanQuery, cleanArtist, targetDuration) -
-        scoreSongCandidate(a, cleanQuery, cleanArtist, targetDuration)
-    );
+  if (!pickStrictMatchingSong(cleanQuery, cleanArtist, songs, targetDuration)) {
+    const saavnPrimary = await fetchSaavnFallbackSongs(combinedQuery);
+    if (saavnPrimary.length > 0) {
+      songs = dedupeSongs([...songs, ...saavnPrimary]);
+      if (source !== 'synax') source = 'jiosaavn';
+    }
   }
 
-  const topMatchesArtist =
-    !cleanArtist || (songs.length > 0 && artistMatches(songs[0].artist, cleanArtist));
+  if (
+    combinedQuery !== cleanQuery &&
+    !pickStrictMatchingSong(cleanQuery, cleanArtist, songs, targetDuration)
+  ) {
+    const saavnTitleOnly = await fetchSaavnFallbackSongs(cleanQuery);
+    if (saavnTitleOnly.length > 0) {
+      songs = dedupeSongs([...songs, ...saavnTitleOnly]);
+      if (source !== 'synax') source = 'jiosaavn';
+    }
+  }
 
-  if (songs.length === 0 || !topMatchesArtist) {
+  songs.sort(
+    (a, b) =>
+      scoreSongCandidate(b, cleanQuery, cleanArtist, targetDuration) -
+      scoreSongCandidate(a, cleanQuery, cleanArtist, targetDuration)
+  );
+
+  // Only fall back to 30s iTunes preview when no strict full-length audio match exists
+  const strictFullMatch = pickStrictMatchingSong(
+    cleanQuery,
+    cleanArtist,
+    songs.filter((s) => !s.isPreview),
+    targetDuration
+  );
+
+  if (!strictFullMatch) {
     const itunesRaw = await fetchItunesSongs(combinedQuery);
     const previews = normalizeItunesPreviewSongs(itunesRaw);
-    previews.sort(
-      (a, b) =>
-        scoreSongCandidate(b, cleanQuery, cleanArtist, targetDuration) -
-        scoreSongCandidate(a, cleanQuery, cleanArtist, targetDuration)
+    const strictPreview = pickStrictMatchingSong(
+      cleanQuery,
+      cleanArtist,
+      previews,
+      targetDuration
     );
-    if (previews.length > 0 && (!cleanArtist || artistMatches(previews[0].artist, cleanArtist))) {
+    if (strictPreview) {
+      const merged = dedupeSongs([strictPreview, ...previews, ...songs]);
+      merged.sort(
+        (a, b) =>
+          scoreSongCandidate(b, cleanQuery, cleanArtist, targetDuration) -
+          scoreSongCandidate(a, cleanQuery, cleanArtist, targetDuration)
+      );
       const payload: SongApiResponse = {
         ok: true,
-        source: 'itunes-preview',
+        source: songs.length > 0 ? source : 'itunes-preview',
         query: cleanQuery,
-        songs: [...previews, ...songs].slice(0, 12),
+        songs: merged.slice(0, 12),
       };
       setBoundedCache(songCache, cacheKey, payload);
       return payload;
     }
   }
 
-  const payload: SongApiResponse = { ok: true, source, query: cleanQuery, songs };
+  const payload: SongApiResponse = {
+    ok: true,
+    source,
+    query: cleanQuery,
+    songs: songs.slice(0, 12),
+  };
   if (songs.length > 0) setBoundedCache(songCache, cacheKey, payload);
   return payload;
 }
